@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antoni Pinera — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Cabinet+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --accent: #7fff6e;
+    --accent2: #4fd4ff;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --border: rgba(255,255,255,0.07);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cabinet Grotesk', sans-serif;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 200px;
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+
+  /* GLOW BLOBS */
+  .glow-blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .blob1 {
+    width: 600px; height: 600px;
+    background: rgba(127,255,110,0.07);
+    top: -200px; left: -200px;
+    animation: driftA 18s ease-in-out infinite alternate;
+  }
+  .blob2 {
+    width: 500px; height: 500px;
+    background: rgba(79,212,255,0.06);
+    bottom: 0; right: -150px;
+    animation: driftB 22s ease-in-out infinite alternate;
+  }
+  @keyframes driftA { to { transform: translate(150px, 200px); } }
+  @keyframes driftB { to { transform: translate(-150px, -200px); } }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 4rem;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+    background: rgba(10,10,15,0.7);
+  }
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* MAIN LAYOUT */
+  main { position: relative; z-index: 1; }
+
+  section { padding: 7rem 4rem; max-width: 1200px; margin: 0 auto; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 10rem;
+    padding-bottom: 5rem;
+    position: relative;
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .hero-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+  .hero-name em {
+    font-style: italic;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(232,232,240,0.4);
+  }
+  .hero-desc {
+    max-width: 520px;
+    font-size: 1.05rem;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+  .hero-cta {
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0a0f;
+    padding: 0.85rem 2rem;
+    border-radius: 2px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(127,255,110,0.3);
+  }
+  .btn-ghost {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    border: 1px solid var(--border);
+    padding: 0.85rem 2rem;
+    border-radius: 2px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* HERO STATS */
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-top: 5rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--border);
+    opacity: 0;
+    animation: fadeUp 0.8s 1s forwards;
+  }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    color: var(--accent2);
+  }
+  .stat-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 0.2rem;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION HEADERS */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    max-width: 60px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.4;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.1;
+    margin-bottom: 3.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  /* SKILLS SECTION */
+  #skills { background: var(--surface); padding: 7rem 4rem; max-width: none; }
+  .skills-inner { max-width: 1200px; margin: 0 auto; }
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .skill-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.8rem;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .skill-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(127,255,110,0.04) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .skill-card:hover { border-color: rgba(127,255,110,0.3); transform: translateY(-3px); }
+  .skill-card:hover::before { opacity: 1; }
+  .skill-card-icon {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .skill-card-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.8rem;
+    color: var(--text);
+  }
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .tag {
+    background: var(--surface2);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .skill-card:hover .tag { color: var(--accent2); border-color: rgba(79,212,255,0.2); }
+
+  /* EXPERIENCE */
+  .experience-timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+  .experience-timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+  }
+  .exp-item {
+    position: relative;
+    margin-bottom: 3.5rem;
+    padding-left: 2rem;
+  }
+  .exp-item::before {
+    content: '';
+    position: absolute;
+    left: -2.4rem; top: 0.45rem;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .exp-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent2);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+  }
+  .exp-role {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    margin-bottom: 0.2rem;
+  }
+  .exp-company {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+  .exp-bullets {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .exp-bullets li {
+    font-size: 0.9rem;
+    color: var(--muted);
+    padding-left: 1.2rem;
+    position: relative;
+    line-height: 1.7;
+  }
+  .exp-bullets li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    opacity: 0.6;
+  }
+
+  /* EDUCATION */
+  .edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .edu-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .edu-card:hover { border-color: rgba(79,212,255,0.3); }
+  .edu-card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px; height: 80px;
+    background: radial-gradient(circle, rgba(79,212,255,0.1) 0%, transparent 70%);
+  }
+  .edu-degree {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+  }
+  .edu-school {
+    color: var(--accent2);
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+    font-weight: 500;
+  }
+  .edu-year {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+  }
+  .edu-notes {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* CERTIFICATIONS */
+  .cert-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .cert-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1rem 1.5rem;
+    transition: border-color 0.2s;
+  }
+  .cert-badge:hover { border-color: rgba(127,255,110,0.3); }
+  .cert-icon { font-size: 1.4rem; }
+  .cert-name { font-weight: 600; font-size: 0.9rem; }
+  .cert-org { font-size: 0.78rem; color: var(--muted); margin-top: 0.1rem; }
+
+  /* CONTACT */
+  #contact { background: var(--surface); max-width: none; padding: 7rem 4rem; }
+  .contact-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+  .contact-blurb {
+    font-size: 1rem;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 2rem;
+  }
+  .contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    padding: 1rem 1.5rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .contact-link:hover { border-color: var(--accent); color: var(--accent); }
+  .contact-link-icon { font-size: 1.1rem; }
+
+  /* FOOTER */
+  footer {
+    padding: 2.5rem 4rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* SCROLL ANIMATION */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s, transform 0.7s;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    section, #skills, #contact { padding: 5rem 1.5rem; }
+    .edu-grid, .contact-inner { grid-template-columns: 1fr; gap: 2rem; }
+    .hero-stats { gap: 2rem; flex-wrap: wrap; }
+    footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow-blob blob1"></div>
+<div class="glow-blob blob2"></div>
+
+<nav>
+  <div class="nav-logo">AP.</div>
+  <ul class="nav-links">
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="hero-eyebrow">📍 Brampton, ON — Available for opportunities</p>
+    <h1 class="hero-name">Antoni<br><em>Pinera</em></h1>
+    <p class="hero-desc">Computer Engineering Technology student at Humber College, graduating 2026. I build things at the intersection of hardware, networks, and software — always learning, always shipping.</p>
+    <div class="hero-cta">
+      <a href="mailto:antonipinera37@gmail.com" class="btn-primary">Get in Touch</a>
+      <a href="#experience" class="btn-ghost">View Experience</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">3+</div>
+        <div class="stat-label">Years of Experience</div>
+      </div>
+      <div>
+        <div class="stat-num">10+</div>
+        <div class="stat-label">Technologies</div>
+      </div>
+      <div>
+        <div class="stat-num">'26</div>
+        <div class="stat-label">Graduating Year</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <div id="skills">
+    <div class="skills-inner">
+      <div class="reveal">
+        <p class="section-label">What I work with</p>
+        <h2 class="section-title">Skills & Tools</h2>
+      </div>
+      <div class="skills-grid reveal">
+        <div class="skill-card">
+          <div class="skill-card-icon">🐧</div>
+          <div class="skill-card-title">Linux & Systems</div>
+          <div class="skill-tags">
+            <span class="tag">Ubuntu</span>
+            <span class="tag">Debian</span>
+            <span class="tag">GRUB</span>
+            <span class="tag">Shell Scripting</span>
+            <span class="tag">File Systems</span>
+            <span class="tag">VMware</span>
+            <span class="tag">Windows Server</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-card-icon">🌐</div>
+          <div class="skill-card-title">Networking</div>
+          <div class="skill-tags">
+            <span class="tag">Cisco Packet Tracer</span>
+            <span class="tag">OSPF</span>
+            <span class="tag">VLANs</span>
+            <span class="tag">Wireshark</span>
+            <span class="tag">GNS3</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-card-icon">💻</div>
+          <div class="skill-card-title">Programming</div>
+          <div class="skill-tags">
+            <span class="tag">Python</span>
+            <span class="tag">C/C++</span>
+            <span class="tag">Java</span>
+            <span class="tag">JavaScript</span>
+            <span class="tag">jQuery</span>
+            <span class="tag">SQL</span>
+            <span class="tag">VHDL</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-card-icon">🔧</div>
+          <div class="skill-card-title">Hardware & Embedded</div>
+          <div class="skill-tags">
+            <span class="tag">Arduino IDE</span>
+            <span class="tag">Logisim</span>
+            <span class="tag">Android Studio</span>
+            <span class="tag">Sensors/Actuators</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-card-icon">🌍</div>
+          <div class="skill-card-title">Web & Design</div>
+          <div class="skill-tags">
+            <span class="tag">WordPress</span>
+            <span class="tag">Divi Builder</span>
+            <span class="tag">Adobe Photoshop</span>
+            <span class="tag">HTML/CSS</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-card-icon">🤝</div>
+          <div class="skill-card-title">Soft Skills</div>
+          <div class="skill-tags">
+            <span class="tag">Technical Docs</span>
+            <span class="tag">Collaboration</span>
+            <span class="tag">Time Management</span>
+            <span class="tag">Problem Solving</span>
+            <span class="tag">Self-Directed Learning</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="reveal">
+      <p class="section-label">Career history</p>
+      <h2 class="section-title">Experience</h2>
+    </div>
+    <div class="experience-timeline reveal">
+
+      <div class="exp-item">
+        <div class="exp-date">RECENT</div>
+        <div class="exp-role">Web Support Assistant</div>
+        <div class="exp-company">BusinessGoto · Welland (Remote)</div>
+        <ul class="exp-bullets">
+          <li>Developed and deployed responsive web pages using WordPress and the Divi builder, customizing layouts and theme frameworks to enhance UX and site functionality.</li>
+          <li>Built a video production and distribution system for the company, increasing brand exposure and consistent engagement across YouTube and Instagram.</li>
+        </ul>
+      </div>
+
+      <div class="exp-item">
+        <div class="exp-date">APR 2022 – OCT 2022</div>
+        <div class="exp-role">Delivery Assistant</div>
+        <div class="exp-company">ABL – Anderson Blair Logistics · Brampton, ON</div>
+        <ul class="exp-bullets">
+          <li>Assisted with safe and efficient loading/unloading of parcels, maintaining package integrity and timely delivery.</li>
+          <li>Contributed to route planning and navigation decisions, helping optimize delivery sequences to reduce delays.</li>
+          <li>Maintained accurate delivery logs and customer records, supporting operational traceability.</li>
+        </ul>
+      </div>
+
+      <div class="exp-item">
+        <div class="exp-date">MAR 2021 – OCT 2021</div>
+        <div class="exp-role">Data Entry Clerk</div>
+        <div class="exp-company">Einno · Brampton, ON</div>
+        <ul class="exp-bullets">
+          <li>Reorganized a digital file management structure that significantly reduced document retrieval times and improved team reporting efficiency.</li>
+          <li>Collaborated with team members to coordinate project deliverables and meet strict deadlines.</li>
+          <li>Gained proficiency in multiple data entry platforms while handling sensitive company data.</li>
+        </ul>
+      </div>
+
+      <div class="exp-item">
+        <div class="exp-date">APR 2022 – JUN 2022 · VOLUNTEER</div>
+        <div class="exp-role">Assistant Soccer Coach</div>
+        <div class="exp-company">St. Augustine Secondary School · Brampton, ON</div>
+        <ul class="exp-bullets">
+          <li>Collaborated with the head coach to design structured practice sessions and team strategy exercises.</li>
+          <li>Mentored and motivated young athletes, fostering a positive culture built on sportsmanship and respect.</li>
+        </ul>
+      </div>
+
+      <div class="exp-item">
+        <div class="exp-date">JUL 2022 · VOLUNTEER</div>
+        <div class="exp-role">Volunteer Coordinator</div>
+        <div class="exp-company">Battle 905 · Brampton, ON</div>
+        <ul class="exp-bullets">
+          <li>Planned, organized, and constructed event infrastructure, ensuring all setups were completed on schedule.</li>
+          <li>Evaluated volunteer skills and assigned roles based on qualifications, maximizing event efficiency.</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education" style="background: var(--surface); max-width: none; padding: 7rem 4rem;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+      <div class="reveal">
+        <p class="section-label">Academic background</p>
+        <h2 class="section-title">Education</h2>
+      </div>
+      <div class="edu-grid reveal">
+        <div class="edu-card">
+          <div class="edu-degree">Advanced Diploma — Computer Engineering Technology</div>
+          <div class="edu-school">Humber College North Campus</div>
+          <div class="edu-year">Expected 2026 · Toronto, ON</div>
+          <p class="edu-notes">Linux sysadmin, OSPF networking, digital logic circuits, Arduino microcontrollers, and software development in Python, C/C++, and JavaScript.</p>
+        </div>
+        <div class="edu-card">
+          <div class="edu-degree">Ontario Secondary School Diploma</div>
+          <div class="edu-school">St. Augustine Secondary School</div>
+          <div class="edu-year">June 2022 · Brampton, ON</div>
+          <p class="edu-notes">Graduated with Honor Roll distinction in both 2021 and 2022. Strong academic foundation in mathematics, physics, and computer science.</p>
+        </div>
+      </div>
+
+      <div style="margin-top: 4rem;" class="reveal">
+        <p class="section-label">Credentials</p>
+        <h2 class="section-title" style="font-size: 2rem;">Certifications</h2>
+        <div class="cert-list">
+          <div class="cert-badge">
+            <span class="cert-icon">🏅</span>
+            <div>
+              <div class="cert-name">Emergency First Aid with CPR 'B'</div>
+              <div class="cert-org">Lifesaving Society · 2019</div>
+            </div>
+          </div>
+          <div class="cert-badge">
+            <span class="cert-icon">🥇</span>
+            <div>
+              <div class="cert-name">Bronze Medallion</div>
+              <div class="cert-org">Lifesaving Society · 2019</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <div id="contact">
+    <div class="contact-inner">
+      <div class="reveal">
+        <p class="section-label">Let's connect</p>
+        <h2 class="section-title">Get in Touch</h2>
+        <p class="contact-blurb">I'm currently looking for IT and engineering opportunities to grow my skills in the tech industry. Whether you have a role, a project, or just want to connect — I'd love to hear from you.</p>
+        <a href="mailto:antonipinera37@gmail.com" class="btn-primary" style="display: inline-block;">Send an Email</a>
+      </div>
+      <div class="contact-links reveal">
+        <a href="mailto:antonipinera37@gmail.com" class="contact-link">
+          <span class="contact-link-icon">✉️</span>
+          <div>
+            <div style="font-weight: 600;">Email</div>
+            <div style="font-size: 0.8rem; color: var(--muted);">antonipinera37@gmail.com</div>
+          </div>
+        </a>
+        <a href="tel:6476150502" class="contact-link">
+          <span class="contact-link-icon">📞</span>
+          <div>
+            <div style="font-weight: 600;">Phone</div>
+            <div style="font-size: 0.8rem; color: var(--muted);">647-615-0502</div>
+          </div>
+        </a>
+        <div class="contact-link" style="cursor: default;">
+          <span class="contact-link-icon">📍</span>
+          <div>
+            <div style="font-weight: 600;">Location</div>
+            <div style="font-size: 0.8rem; color: var(--muted);">Brampton, ON, Canada</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <span>Antoni Pinera © 2026</span>
+  <span>Computer Engineering Technology · Humber College</span>
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
